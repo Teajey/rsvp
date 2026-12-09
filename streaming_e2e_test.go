@@ -20,19 +20,19 @@ func TestStreamingDeliversChunksProgressivelyOverHTTP(t *testing.T) {
 	const chunkDelay = 60 * time.Millisecond
 	const numChunks = 3
 
-	cfg := rsvp.Config{}
-	cfg.TextTemplate = text.New("chunks").Funcs(text.FuncMap{
+	adapter := rsvp.Adapter{}
+	adapter.Config.TextTemplate = text.New("chunks").Funcs(text.FuncMap{
 		// stand-in for slow/paginated work a real handler might do.
 		"sleep": func() string {
 			time.Sleep(chunkDelay)
 			return ""
 		},
 	})
-	cfg.TextTemplate = text.Must(cfg.TextTemplate.Parse(
+	adapter.Config.TextTemplate = text.Must(adapter.Config.TextTemplate.Parse(
 		`{{range .}}chunk-{{.}}|{{sleep}}{{end}}`,
 	))
 
-	handler := rsvp.NewAdapter(cfg).AdaptFunc(func(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
+	handler := adapter.AdaptFunc(func(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
 		w.DefaultTemplateName("chunks")
 		chunks := make([]int, numChunks)
 		for i := range chunks {

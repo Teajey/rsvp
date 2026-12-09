@@ -18,10 +18,8 @@ func Write(w http.ResponseWriter, r *http.Request, cfg Config, handler Handler) 
 TYPES
 
 type Adapter struct {
-	// Has unexported fields.
+	Config Config
 }
-
-func NewAdapter(cfg Config) Adapter
 
 func (a Adapter) Adapt(next Handler) http.Handler
 

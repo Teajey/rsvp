@@ -101,8 +101,8 @@ func compressionClient(handler http.Handler, method, target, reqBody string) (st
 
 func TestWithCompressionMiddleware(t *testing.T) {
 	m := http.NewServeMux()
-	cfg := rsvp.Config{}
-	m.HandleFunc("POST /{$}", compressionMiddleware(rsvp.NewAdapter(cfg).AdaptFunc(echoHandler)))
+	adapter := rsvp.Adapter{}
+	m.HandleFunc("POST /{$}", compressionMiddleware(adapter.AdaptFunc(echoHandler)))
 
 	reqBody := "Hello, world!"
 
