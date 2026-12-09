@@ -7,40 +7,42 @@ import (
 	"time"
 )
 
-// StreamEager sets r.StreamingThreshold = 1
+// WithEagerFlushOn sets r.FlushOnThresholdByteCount = 1
 //
-// See [Body.StreamingThreshold] for more info
-func (r Body) StreamEager() Body {
-	r.StreamingThreshold = 1
+// It means flush immediately on every write.
+//
+// See [Body.FlushOnThresholdByteCount] for more info
+func (r Body) WithEagerFlushing() Body {
+	r.FlushOnByteCount = 1
 	return r
 }
 
-// StreamThreshold sets r.StreamingThreshold = threshold
+// WithFlushOnByteCount sets r.FlushOnByteCount = byteCount
 //
-// See [Body.StreamingThreshold] for more info
-func (r Body) StreamThreshold(threshold int) Body {
-	r.StreamingThreshold = threshold
+// See [Body.FlushOnThresholdByteCount] for more info
+func (r Body) WithFlushOnByteCount(byteCount int) Body {
+	r.FlushOnByteCount = byteCount
 	return r
 }
 
-// StreamInterval sets r.StreamInterval = interval
+// WithFlushOnInterval sets r.WithFlushOnInterval = interval
 //
-// See [Body.StreamingInterval] for more info
-func (r Body) StreamInterval(interval time.Duration) Body {
-	r.StreamingInterval = interval
+// See [Body.FlushOnInterval] for more info
+func (r Body) WithFlushOnInterval(interval time.Duration) Body {
+	r.FlushOnInterval = interval
 	return r
 }
 
-// StreamWriteCount sets r.StreamingWriteCount = count
+// WithFlushOnWriteCount sets r.FlushOnWriteCount = count
 //
-// See [Body.StreamingWriteCount] for more info
-func (r Body) StreamWriteCount(count int) Body {
-	r.StreamingWriteCount = count
+// See [Body.FlushOnWriteCount] for more info
+func (r Body) WithFlushOnWriteCount(writeCount int) Body {
+	r.FlushOnWriteCount = writeCount
 	return r
 }
 
 func (r Body) isStreaming() bool {
-	return r.StreamingThreshold > 0 || r.StreamingInterval > 0 || r.StreamingWriteCount > 0
+	return r.FlushOnByteCount > 0 || r.FlushOnInterval > 0 || r.FlushOnWriteCount > 0
 }
 
 type flushWriter struct {

@@ -206,6 +206,21 @@ func listUsers(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
 }
 ```
 
+### Streaming
+
+For streamable types with flushable writers, such as CSV and HTML templates, streaming is supported with three settings:
+
+```go
+func listUsers(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
+    return rsvp.Data(users).
+      // All three settings are optional, and flushing occurs when any of them are true.
+      WithFlushOnByteCount(16 << 10).
+      WithFlushOnWriteCount(1000).
+      // An interval guarantees a flush if the above two cases are never met.
+      WithFlushOnInterval(50 * time.Milliseconds)
+}
+```
+
 ### net/http middleware compatibility
 
 See [middleware_test.go](./middleware_test.go) for an example of how to use this library with standard middleware.

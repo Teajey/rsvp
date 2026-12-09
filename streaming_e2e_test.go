@@ -38,7 +38,7 @@ func TestStreamingDeliversChunksProgressivelyOverHTTP(t *testing.T) {
 		for i := range chunks {
 			chunks[i] = i
 		}
-		return rsvp.Body{Data: chunks}.StreamEager()
+		return rsvp.Body{Data: chunks}.WithEagerFlushing()
 	})
 
 	srv := httptest.NewServer(handler)

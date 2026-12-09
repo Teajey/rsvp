@@ -36,23 +36,23 @@ type Body struct {
 	TemplateName string
 	// TODO: Perhaps a warning should be issued to stderr if this fails to match on both templates?
 
-	// StreamingThreshold sets the required number of bytes buffered before flushing to the client.
+	// FlushOnByteCount sets the required number of bytes buffered before flushing to the client.
 	//
-	// Depending on your use case, [Body.StreamThreshold] may be a more convient way to set this flag.
-	StreamingThreshold int
+	// Depending on your use case, [Body.WithStreamingThreshold] may be a more convient way to set this flag.
+	FlushOnByteCount int
 
-	// StreamingInterval sets a duration that the writer will wait between flushes, provided there are bytes to flush.
+	// FlushOnInterval sets a duration that the writer will wait between flushes, provided there are bytes to flush.
 	//
-	// Depending on your use case, [Body.StreamInterval] may be a more convient way to set this flag.
-	StreamingInterval time.Duration
+	// Depending on your use case, [Body.WithFlushOnInterval] may be a more convient way to set this flag.
+	FlushOnInterval time.Duration
 
-	// StreamingWriteCount sets the number of Write() calls required before flushing
+	// FlushOnWriteCount sets the number of Write() calls required before flushing
 	// to the client. Useful for line/record-oriented formats (CSV rows, JSONL lines)
 	// where each record is emitted via a single Write call, so flushing by record
 	// count is more meaningful than flushing by byte count.
 	//
-	// Depending on your use case, [Body.StreamWriteCount] may be a more convenient way to set this flag.
-	StreamingWriteCount int
+	// Depending on your use case, [Body.WithFlushOnWriteCount] may be a more convenient way to set this flag.
+	FlushOnWriteCount int
 
 	statusCode int
 

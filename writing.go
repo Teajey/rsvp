@@ -113,9 +113,9 @@ func (w *responseWriter) write(res *Body, r *http.Request, cfg Config) (err erro
 			fw = &flushWriter{
 				w:               w.writer,
 				f:               f,
-				threshold:       res.StreamingThreshold,
-				interval:        res.StreamingInterval,
-				writeCountLimit: res.StreamingWriteCount,
+				threshold:       res.FlushOnByteCount,
+				interval:        res.FlushOnInterval,
+				writeCountLimit: res.FlushOnWriteCount,
 			}
 			out = fw
 			defer fw.close()
