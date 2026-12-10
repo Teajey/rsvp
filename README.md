@@ -111,8 +111,7 @@ OpenAPI-first workflows: If your primary goal is generating documentation from c
 ```go
 func main() {
     mux := http.NewServeMux()
-    cfg := rsvp.Config{}
-    adapter := rsvp.NewAdapter(cfg)
+    adapter := rsvp.Adapter{}
     mux.HandleFunc("GET /users/{id}", adapter.AdaptFunc(getUser))
     mux.HandleFunc("GET /users", adapter.AdaptFunc(listUsers))
     mux.HandleFunc("POST /users", adapter.AdaptFunc(createUser))
@@ -125,10 +124,11 @@ func getUser(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
 ```
 
 > [!IMPORTANT]
+>
 > `rsvp.Data(nil)` renders as JSON `null\n`, not an empty response.
 >
 > `rsvp.Data("")` renders as `""` when the user requests JSON.
-> 
+>
 > Use `rsvp.Blank()` for a blank response with no Content-Type.
 
 ## Examples
@@ -144,6 +144,30 @@ rsvp.Config{
 func getUser(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
     w.DefaultTemplateName("user.gotmpl") // Must exist in HtmlTemplate and/or TextTemplate for formats to match
     return rsvp.Data(User{ID: 123}) // In content negotiation this will be offered as JSON, XML, HTML, and plain text.
+}
+```
+
+#### Template reloading
+
+Useful especially in development, it's possible to have templates reload without a server restart by extending `rsvp.Adapter`:
+
+```go
+type rsvpReloader struct {
+	Adapter rsvp.Adapter
+}
+
+func (a rsvpReloader) AdaptFunc(next func(rsvp.ResponseWriter, *http.Request) rsvp.Body) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// copy the adapter here so that concurrent
+		// requests aren't racing eachother for it
+		adapter := a.Adapter
+
+		t, err := template.ParseGlob("templates/html/*.gotmpl")
+		if err == nil {
+			adapter.Config.HtmlTemplate = t
+		}
+		adapter.AdaptFunc(next)(w, r)
+	}
 }
 ```
 
@@ -179,6 +203,21 @@ func (ul UserList) MarshalCsv(w *csv.Writer) error {
 
 func listUsers(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
     return rsvp.Data(users) // In content negotiation this will be offered as JSON, XML, and CSV.
+}
+```
+
+### Streaming
+
+For streamable types with flushable writers, such as CSV and HTML templates, streaming is supported with three settings:
+
+```go
+func listUsers(w rsvp.ResponseWriter, r *http.Request) rsvp.Body {
+    return rsvp.Data(users).
+      // All three settings are optional, and flushing occurs when any of them are true.
+      WithFlushOnByteCount(16 << 10).
+      WithFlushOnWriteCount(1000).
+      // An interval guarantees a flush if the above two cases are never met.
+      WithFlushOnInterval(50 * time.Milliseconds)
 }
 ```
 

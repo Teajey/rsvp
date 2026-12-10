@@ -18,10 +18,8 @@ func Write(w http.ResponseWriter, r *http.Request, cfg Config, handler Handler) 
 TYPES
 
 type Adapter struct {
-	// Has unexported fields.
+	Config Config
 }
-
-func NewAdapter(cfg Config) Adapter
 
 func (a Adapter) Adapt(next Handler) http.Handler
 
@@ -30,6 +28,9 @@ func (a Adapter) AdaptFunc(next func(w ResponseWriter, r *http.Request) Body) ht
 type Body struct {
 	Data any
 	TemplateName string
+	FlushOnByteCount int
+	FlushOnInterval time.Duration
+	FlushOnWriteCount int
 
 	// Has unexported fields.
 }
@@ -38,7 +39,7 @@ func Blank() Body
 
 func Data(data any) Body
 
-func (res *Body) MediaTypes(cfg Config) iter.Seq[string]
+func (res Body) MediaTypes(cfg Config) iter.Seq[string]
 
 func (r Body) StatusAccepted() Body
 
@@ -84,6 +85,14 @@ func (r Body) StatusUnauthorized() Body
 
 func (r Body) StatusUnprocessableEntity() Body
 
+func (r Body) WithEagerFlushing() Body
+
+func (r Body) WithFlushOnByteCount(byteCount int) Body
+
+func (r Body) WithFlushOnInterval(interval time.Duration) Body
+
+func (r Body) WithFlushOnWriteCount(writeCount int) Body
+
 type Config struct {
 	HtmlTemplate *html.Template
 	TextTemplate *text.Template
@@ -91,6 +100,7 @@ type Config struct {
 	JsonIndent string
 	XmlPrefix string
 	XmlIndent string
+	Logger *slog.Logger
 }
 
 type Csv interface {
